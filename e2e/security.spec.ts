@@ -111,3 +111,10 @@ test("the policy is enforced: a connection to another origin is refused", async 
   );
   expect(violatedDirective).toBe("connect-src");
 });
+
+test("security.txt says where to report a problem (SEC-04)", async ({ request }) => {
+  const response = await request.get("/.well-known/security.txt");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toMatch(/^text\/plain/);
+  expect(await response.text()).toContain("Contact: https://github.com/kzs2501/portfolio/security/advisories/new");
+});
