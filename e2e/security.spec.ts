@@ -78,6 +78,8 @@ test("vercel.json sends a content security policy and the other security headers
   expect(HOST_HEADERS["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(HOST_HEADERS["content-security-policy"]).toContain("object-src 'none'");
   expect(HOST_HEADERS["x-content-type-options"]).toBe("nosniff");
+  // Another site's page can't load these files into itself (SEC-11).
+  expect(HOST_HEADERS["cross-origin-resource-policy"]).toBe("same-origin");
   expect(HOST_HEADERS["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(HOST_HEADERS["strict-transport-security"]).toBe("max-age=63072000; includeSubDomains");
 });
