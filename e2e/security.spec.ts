@@ -38,6 +38,13 @@ function hostHeaders(): Record<string, string> {
 }
 
 const HOST_HEADERS = hostHeaders();
+/** Where the live site's browsers send policy reports. */
+const LIVE_REPORTS = "https://dresscircle.vercel.app/csp-report";
+/** The same headers, with reports sent nowhere live: a test's deliberate violation stays here. */
+const TEST_HEADERS = {
+  ...HOST_HEADERS,
+  "content-security-policy": (HOST_HEADERS["content-security-policy"] ?? "").replace(LIVE_REPORTS, "/csp-report"),
+};
 
 declare global {
   interface Window {
@@ -54,7 +61,7 @@ async function asTheHostServesIt(page: Page) {
   await page.route("**/*", async (route) => {
     try {
       const response = await route.fetch();
-      await route.fulfill({ response, headers: { ...response.headers(), ...HOST_HEADERS } });
+      await route.fulfill({ response, headers: { ...response.headers(), ...TEST_HEADERS } });
     } catch {
       // The page gave up on the request (Next's prefetch, cut off by the next navigation):
       // there's no one left to answer, and nothing for the policy to check.
@@ -80,6 +87,8 @@ test("vercel.json sends a content security policy and the other security headers
   expect(HOST_HEADERS["x-content-type-options"]).toBe("nosniff");
   // Another site's page can't load these files into itself (SEC-11).
   expect(HOST_HEADERS["cross-origin-resource-policy"]).toBe("same-origin");
+  // What the policy blocks is reported to Dress Circle's /csp-report, which logs it (SEC-03).
+  expect(HOST_HEADERS["content-security-policy"]).toContain(`report-uri ${LIVE_REPORTS}`);
   expect(HOST_HEADERS["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(HOST_HEADERS["strict-transport-security"]).toBe("max-age=63072000; includeSubDomains");
 });
