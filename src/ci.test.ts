@@ -56,3 +56,19 @@ describe("every workflow", () => {
     }
   });
 });
+
+describe("Dependabot", () => {
+  // A hijacked release is usually caught and pulled within days. Waiting before proposing
+  // a new version keeps one out of a pull request in that window; security updates don't
+  // wait.
+  const ecosystems = readFileSync(".github/dependabot.yml", "utf8")
+    .split(/\n {2}- package-ecosystem: /)
+    .slice(1);
+
+  it("waits before proposing a new release, longer for a major or an action", () => {
+    expect(ecosystems.map((block) => block.split("\n")[0])).toEqual(["npm", "github-actions"]);
+    const [npm = "", actions = ""] = ecosystems;
+    expect(npm).toMatch(/\n {4}cooldown:\n {6}default-days: 3\n {6}semver-major-days: 7\n/);
+    expect(actions).toMatch(/\n {4}cooldown:\n {6}default-days: 7\n/);
+  });
+});
