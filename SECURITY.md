@@ -39,9 +39,8 @@ Reviewed on 2026-10-24, and again in a security sweep on 2026-11-18 (fixes 2026-
 
 - **What ships has no known vulnerabilities.** CI runs `npm audit --omit=dev
 --audit-level=high` on every change, and Dependabot proposes updates weekly.
-- **A new release waits before Dependabot proposes it:** three days, a week for a major or
-  an action. A hijacked release is usually pulled within days; security updates don't
-  wait.
+- **A new release waits a week before Dependabot proposes it.** A hijacked release is
+  usually pulled within days; security updates don't wait.
 - **Development tools are patched where a fix exists.** `overrides` in `package.json`
   pins patched versions deep in the Lighthouse CI chain (`basic-ftp`, `tmp`, `uuid`),
   and `compression` under `serve`, where the tools that use them haven't caught up yet.
